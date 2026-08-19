@@ -1,0 +1,13 @@
+tasky key components:
+- to do list menu
+	- completion date (or none or daily), name, category, priority (1 to 5 1=super low & 5=super high), size of the task/time sink (goes up to 10 Ex: final = 10, email = 1, coding hw = 7 to 8), algorithmically decided point value
+	- filter by priority, completion date, or the default which is categorical
+	- daily tasks give less points
+- points
+	- early bird bonus: bonus points are earned for tasks completed early (calculated by the # of days early times the priority (each has a # associated) squared)
+	- late work: turns the points negative and adds the negative of the early bird bonus (so # days late times priority squared)
+- point shop
+
+---Extended Functionality---
+- interaction with windows notification center
+- turning it into an app that remains open like a vpn in the background in the little arrow menu in the bottom right of windows
