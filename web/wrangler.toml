@@ -1,0 +1,16 @@
+name = "tascii"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+
+# The D1 binding. `binding = "DB"` is why the Worker code says env.DB --
+# Cloudflare injects the database handle under that name at runtime. There is
+# no connection string and no password anywhere in this project.
+#
+# database_id below is a placeholder: `wrangler dev` runs against a local
+# SQLite file in .wrangler/ and never reads it. Before the first real deploy,
+# run `wrangler d1 create tascii` and paste the id it prints over this one.
+[[d1_databases]]
+binding = "DB"
+database_name = "tascii"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
