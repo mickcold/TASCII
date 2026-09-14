@@ -23,10 +23,16 @@ INSERT INTO reward (name, cost) VALUES
   ('Day off',          700),
   ('2 eps of a show',   75);
 
--- An opening balance and a few past purchases, so /balance and the history
--- panel have something real to return.
+-- An opening balance and six past purchases. Six, not five, on purpose: the
+-- undo window is the newest five, so the sixth has aged out and comes back
+-- refundable:false. Seeding only five would make every purchase refundable
+-- and hide that edge entirely.
+--
+-- The opening figure is picked so the balance lands on 1082, the number the
+-- design review draws in the coin purse.
 INSERT INTO ledger (delta, kind, label, reward_id, at) VALUES
-  ( 3157, 'earn',  'opening balance', NULL, datetime('now', '-18 days')),
+  ( 3857, 'earn',  'opening balance', NULL, datetime('now', '-20 days')),
+  ( -700, 'spend', 'Day off',            4, datetime('now', '-18 days')),
   (-1000, 'spend', '1 hr free time',     1, datetime('now', '-13 days')),
   (  -75, 'spend', '2 eps of a show',    5, datetime('now', '-11 days')),
   ( -150, 'spend', 'Dine out',           3, datetime('now',  '-9 days')),

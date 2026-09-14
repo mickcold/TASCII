@@ -27,9 +27,12 @@ Everything runs locally against a simulated D1 (a SQLite file under
 | `DELETE /tasks/:id` | Drop a task, no points paid |
 | `GET /balance` | `SUM(delta)` over the ledger |
 | `POST /tasks/complete` | `{"ids":[1,5]}` — bank tasks, all-or-nothing |
+| `GET /rewards` | The shop, each item flagged affordable or not |
+| `POST /rewards/redeem` | `{"ids":[3,5]}` — buy rewards, charge points |
+| `GET /ledger?limit=6` | Recent purchases, newest first |
+| `POST /ledger/:id/refund` | Give the points back |
 
-Task CRUD is complete. Not built yet: the shop (`/rewards`,
-`/rewards/redeem`) and refunds (`/ledger/:id/refund`).
+All ten endpoints are built. The React front end is not.
 
 **Deleting is not completing.** `DELETE` writes nothing to the ledger — it's
 giving up on a task, and it pays zero. Only `/tasks/complete` awards points.
@@ -45,6 +48,31 @@ curl -X PATCH http://127.0.0.1:8787/tasks/3   -H 'content-type: application/json
 
 Unknown field names are rejected rather than ignored, so a typo like
 `prioirty` fails loudly instead of returning 200 having changed nothing.
+
+## The shop
+
+`redeem` writes **one ledger row per reward**, not a single combined charge, so
+each purchase can be refunded on its own afterwards.
+
+A refund writes a new `+cost` row pointing at the original through
+`refund_of` — it never edits or deletes the purchase, so the history stays
+honest about what happened and in what order. `GET /ledger` computes
+`refundable` rather than storing it: a purchase qualifies when it's among the
+newest `UNDO_WINDOW` (5) spends **and** nothing already points at it.
+
+The `UNIQUE INDEX` on `refund_of` is the real guard against a double refund;
+the check in the handler exists only to return a readable message instead of a
+constraint violation. Two simultaneous clicks still cannot pay you twice.
+
+```bash
+curl http://127.0.0.1:8787/rewards
+curl -X POST http://127.0.0.1:8787/rewards/redeem   -H 'content-type: application/json' -d '{"ids":[3,5]}'
+curl -X POST http://127.0.0.1:8787/ledger/7/refund
+```
+
+**One known limit.** `redeem` checks the balance and then writes, which is not
+a single atomic step. For one person using one browser that is fine; if this
+ever became multi-user it would need a real transaction.
 
 ```bash
 curl http://127.0.0.1:8787/tasks
